@@ -1,0 +1,992 @@
+* { box-sizing: border-box; }
+:root {
+  --bg: #07070d;
+  --panel: rgba(20, 20, 40, 0.72);
+  --panel2: rgba(14, 14, 28, 0.85);
+  --border: rgba(124, 92, 255, 0.22);
+  --border2: rgba(255,255,255,0.08);
+  --text: #eef0ff;
+  --muted: #a9add6;
+  --accent: #7c5cff;
+  --accent2: #2dd4bf;
+  --shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+.fx-root[data-accent="blue"] { --accent: #3b82f6; --accent2: #22d3ee; }
+.fx-root[data-accent="green"] { --accent: #22c55e; --accent2: #86efac; }
+.fx-root[data-accent="orange"] { --accent: #f97316; --accent2: #fdba74; }
+.fx-root[data-accent="red"] { --accent: #ef4444; --accent2: #fca5a5; }
+body, html {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(1200px 800px at 20% -10%, rgba(124,92,255,0.22), transparent 60%),
+              radial-gradient(900px 700px at 90% 0%, rgba(45,212,191,0.14), transparent 55%),
+              var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  font-size: calc(14px * var(--fx-font-scale, 1));
+}
+.fx-root.fx-plasma {
+  --bg: #0b1020;
+  --panel: rgba(24, 28, 58, 0.58);
+  --panel2: rgba(18, 22, 48, 0.72);
+  --border: rgba(124, 92, 255, 0.35);
+  --border2: rgba(255,255,255,0.12);
+  --shadow: 0 18px 50px rgba(0,0,0,0.45);
+}
+.fx-root.fx-plasma body, .fx-root.fx-plasma {
+  background: radial-gradient(1000px 700px at 15% -10%, rgba(124,92,255,0.28), transparent 55%),
+              radial-gradient(800px 600px at 85% 5%, rgba(45,212,191,0.18), transparent 50%),
+              linear-gradient(180deg, #0a0f1f 0%, #070b18 100%);
+}
+/* Light theme (Settings -> Appearance -> Light). Surfaces adapt via
+   variables; component backgrounds use color-mix(var(--text)) so they
+   flip automatically instead of staying dark-on-light. */
+.fx-root.fx-light {
+  --bg: #eef1f8;
+  --panel: rgba(255,255,255,0.78);
+  --panel2: rgba(255,255,255,0.94);
+  --border: rgba(37,64,175,0.20);
+  --border2: rgba(15,23,42,0.14);
+  --text: #172033;
+  --muted: #5b657d;
+  --shadow: 0 18px 50px rgba(15,23,42,0.16);
+  background: linear-gradient(180deg, #f7f9ff 0%, #e8edf7 100%);
+}
+.fx-root.fx-plasma.fx-light {
+  --panel: rgba(255,255,255,0.62);
+  --panel2: rgba(255,255,255,0.82);
+  background:
+    radial-gradient(1000px 700px at 15% -10%, rgba(124,92,255,0.20), transparent 55%),
+    radial-gradient(800px 600px at 85% 5%, rgba(45,212,191,0.16), transparent 50%),
+    linear-gradient(180deg, #f4f7ff 0%, #e6ebf6 100%);
+}
+/* Animations off (Settings -> Interface): kill transitions/animations */
+.fx-root.fx-no-animations *,
+.fx-root.fx-no-animations *::before,
+.fx-root.fx-no-animations *::after {
+  transition: none !important;
+  animation: none !important;
+}
+.fx-root { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+.fx-window-icon { width: 18px; height: 18px; border-radius: 5px; object-fit: cover; display: block; flex: 0 0 auto; }
+.fx-tab-favicon .fx-window-icon { width: 20px; height: 20px; border-radius: 4px; }
+.fx-windowbar {
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+.fx-window-brand { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: calc(11px * var(--fx-font-scale, 1)); font-weight: 650; letter-spacing: 0.04em; min-width: 0; overflow: hidden; white-space: nowrap; }
+.fx-window-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); }
+.fx-window-controls { display: flex; height: 26px; align-items: center; gap: 4px; -webkit-app-region: no-drag; flex: 0 0 auto; }
+.fx-window-btn {
+  width: 30px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: calc(16px * var(--fx-font-scale, 1)); -webkit-app-region: no-drag;
+}
+.fx-window-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+.fx-window-btn.close:hover { background: #e5484d; color: white; }
+/* Font-independent chrome icons: close/min/max/plus/chevrons/reload/gear
+   are drawn with CSS shapes (currentColor), never with text glyphs, so
+   they stay crisp and identical even if a UI font lacks a symbol. Sizes
+   are in em, i.e. relative to each button's (already scaled) font-size. */
+.fx-icon { position: relative; display: block; flex: 0 0 auto; margin: 0 auto; pointer-events: none; color: currentColor; box-sizing: border-box; }
+.fx-icon-close { width: .58em; height: .58em; }
+.fx-icon-close::before, .fx-icon-close::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 100%;
+  height: max(1.5px, .11em); border-radius: 999px; background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.fx-icon-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.fx-icon-min { width: .62em; height: .62em; }
+.fx-icon-min::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 100%;
+  height: max(1.5px, .11em); border-radius: 999px; background: currentColor;
+  transform: translateY(-50%);
+}
+.fx-icon-max { width: .58em; height: .58em; border: max(1.5px, .12em) solid currentColor; border-radius: .12em; }
+.fx-icon-plus { width: .55em; height: .55em; }
+.fx-icon-plus::before, .fx-icon-plus::after {
+  content: ""; position: absolute; left: 50%; top: 50%; border-radius: 999px; background: currentColor;
+}
+.fx-icon-plus::before { width: 100%; height: max(1.5px, .12em); transform: translate(-50%, -50%); }
+.fx-icon-plus::after { width: max(1.5px, .12em); height: 100%; transform: translate(-50%, -50%); }
+.fx-icon-chevron {
+  width: .5em; height: .5em;
+  border-top: max(1.5px, .14em) solid currentColor; border-right: max(1.5px, .14em) solid currentColor;
+}
+.fx-icon-chevron-right { transform: rotate(45deg); }
+.fx-icon-chevron-down { transform: rotate(135deg); }
+.fx-icon-chevron-left { transform: rotate(225deg); }
+.fx-icon-chevron-up { transform: rotate(-45deg); }
+.fx-icon-reload {
+  width: .68em; height: .68em; border-radius: 50%;
+  border: max(1.5px, .11em) solid currentColor; border-right-color: transparent;
+  transform: rotate(-35deg);
+}
+.fx-icon-reload::before {
+  content: ""; position: absolute; top: -.16em; right: -.12em;
+  width: .3em; height: .3em;
+  border-top: max(1.5px, .11em) solid currentColor; border-right: max(1.5px, .11em) solid currentColor;
+  transform: rotate(15deg);
+}
+.fx-icon-home {
+  width: .82em; height: .72em; margin-top: .18em;
+  border-left: max(1.5px, .12em) solid currentColor;
+  border-right: max(1.5px, .12em) solid currentColor;
+  border-bottom: max(1.5px, .12em) solid currentColor;
+  border-radius: .06em;
+}
+.fx-icon-home::before {
+  content: ""; position: absolute; left: 50%; top: -.02em;
+  width: .72em; height: .72em;
+  border-left: max(1.5px, .12em) solid currentColor;
+  border-top: max(1.5px, .12em) solid currentColor;
+  border-top-left-radius: .1em;
+  transform: translateX(-50%) rotate(45deg);
+  transform-origin: center;
+}
+.fx-icon-gear { width: .92em; height: .92em; border-radius: 50%; border: .17em dashed currentColor; }
+.fx-icon-gear::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: .3em; height: .3em;
+  border-radius: 50%; background: currentColor; transform: translate(-50%, -50%);
+}
+.fx-icon-external { width: .7em; height: .7em; }
+.fx-icon-external::before {
+  content: ""; position: absolute; top: 0; right: 0; width: .42em; height: .42em;
+  border-top: max(1.5px, .12em) solid currentColor; border-right: max(1.5px, .12em) solid currentColor;
+}
+.fx-icon-external::after {
+  content: ""; position: absolute; left: .04em; bottom: .1em; width: .78em;
+  height: max(1.5px, .11em); border-radius: 999px; background: currentColor;
+  transform: rotate(-45deg); transform-origin: left center;
+}
+.fx-preview-window-controls { display: inline-flex; align-items: center; gap: 12px; }
+/* Compact chrome: total height = 6+22+6+30+6+34+8+1 = 113px (TOP_BAR_HEIGHT_COMPACT) */
+.fx-root.fx-compact .fx-chrome { padding: 6px 10px 8px; gap: 6px; }
+.fx-root.fx-compact .fx-windowbar { height: 22px; min-height: 22px; }
+.fx-root.fx-compact .fx-window-controls { height: 22px; }
+.fx-root.fx-compact .fx-tab { height: 30px; }
+.fx-root.fx-compact .fx-tab-overflow-btn,
+.fx-root.fx-compact .fx-new-tab-btn { height: 30px; }
+.fx-root.fx-compact .fx-nav-btn { width: 32px; height: 32px; }
+.fx-root.fx-compact .fx-url-input { height: 32px; }
+.fx-root.fx-compact .fx-pill-btn { height: 32px; }
+.fx-root.fx-compact .fx-gear-btn { width: 34px; height: 34px; }
+/* Window density (Settings -> Appearance): touch enlarges hit targets;
+   compact is handled above via .fx-compact; "Match window" currently
+   follows the manual compact toggle, so it needs no rules of its own. */
+.fx-root.fx-density-touch .fx-tab { height: 44px; }
+.fx-root.fx-density-touch .fx-nav-btn { width: 42px; height: 42px; }
+.fx-root.fx-density-touch .fx-url-input { height: 42px; }
+.fx-root.fx-density-touch .fx-pill-btn { height: 40px; padding: 0 16px; }
+.fx-root.fx-density-touch .fx-settings-nav-btn { padding-top: 12px; padding-bottom: 12px; }
+/* Accessibility: link underline + smooth scrolling for Void's own pages
+   (web pages get the same via the injected override stylesheet). */
+.fx-root.fx-underline-links a:not(.fx-tab):not(.fx-nav-btn) { text-decoration: underline; }
+.fx-root.fx-smooth-scroll .fx-viewport { scroll-behavior: smooth; }
+/* Built-in home page (about:home): logo, search, shortcut tiles, widgets. */
+.fx-home-page { max-width: 880px; }
+.fx-home-logo { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin: 26px 0 8px; }
+.fx-home-logo-img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; }
+.fx-home-logo-text { font-size: calc(26px * var(--fx-font-scale, 1)); font-weight: 750; letter-spacing: 0.06em; }
+.fx-home-search { width: min(560px, 92%); margin: 16px auto 4px; }
+.fx-home-search-input { width: 100%; height: 44px; border-radius: 22px; padding: 0 18px; }
+.fx-home-search-wrap { position: relative; width: min(560px, 92%); margin: 0 auto; }
+.fx-home-search-wrap .fx-home-search { width: 100%; margin: 16px 0 4px; }
+.fx-home-sugg {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 140;
+  background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  max-height: min(420px, 60vh); overflow: auto; text-align: left;
+}
+.fx-home-sugg-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+  background: transparent; border: none; color: var(--text); font: inherit; text-align: left;
+  cursor: pointer; padding: 8px 10px; border-radius: 9px;
+}
+.fx-home-sugg-item:hover { background: rgba(124,92,255,0.16); }
+/* World-clock / timer / weather widgets (sketch layouts). */
+.fx-worldclock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--border2); }
+.fx-worldclock-row:last-child { border-bottom: none; }
+.fx-worldclock-city { display: flex; flex-direction: column; min-width: 0; }
+.fx-worldclock-name { font-weight: 600; }
+.fx-worldclock-sub { font-size: calc(12px * var(--fx-font-scale, 1)); color: var(--text2); }
+.fx-worldclock-time { font-size: calc(22px * var(--fx-font-scale, 1)); font-weight: 650; white-space: nowrap; }
+.fx-timer-widget { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fx-timer-ring-wrap { position: relative; width: 132px; height: 132px; }
+.fx-timer-ring { width: 132px; height: 132px; transform: rotate(-90deg); }
+.fx-timer-ring circle { fill: none; stroke-width: 10; }
+.fx-timer-ring-bg { stroke: var(--border2); opacity: 0.55; }
+.fx-timer-ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.4s linear; }
+.fx-timer-play {
+  position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%;
+  border: none; background: transparent; color: var(--text); font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.fx-timer-play:hover { background: rgba(124,92,255,0.18); }
+.fx-timer-play:active { transform: scale(0.92); }
+.fx-timer-controls { display: flex; align-items: center; gap: 18px; }
+.fx-timer-adj { background: transparent; border: none; color: var(--text); font-size: 22px; cursor: pointer; padding: 2px 8px; border-radius: 8px; }
+.fx-timer-adj:hover { background: rgba(124,92,255,0.16); }
+.fx-timer-adj:active { transform: scale(0.9); }
+.fx-timer-time { font-size: calc(24px * var(--fx-font-scale, 1)); font-weight: 650; min-width: 84px; text-align: center; }
+.fx-timer-mode { display: flex; border: 1px solid var(--border2); border-radius: 999px; padding: 3px; gap: 2px; }
+.fx-timer-mode-btn { border: none; background: transparent; color: var(--text); font: inherit; padding: 6px 18px; border-radius: 999px; cursor: pointer; transition: background 0.2s ease, transform 0.15s ease; }
+.fx-timer-mode-btn.active { background: var(--accent); color: #fff; }
+.fx-timer-mode-btn:active { transform: scale(0.95); }
+.fx-weather-widget { display: flex; flex-direction: column; gap: 10px; }
+.fx-weather-head { display: flex; align-items: center; justify-content: space-between; }
+.fx-weather-city { font-size: calc(17px * var(--fx-font-scale, 1)); font-weight: 600; }
+.fx-weather-dots { background: transparent; border: none; color: var(--text2); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+.fx-weather-dots:hover { background: rgba(124,92,255,0.16); }
+.fx-weather-main { display: flex; align-items: center; gap: 16px; }
+.fx-weather-icon { font-size: 44px; line-height: 1; }
+.fx-weather-temps { display: flex; flex-direction: column; }
+.fx-weather-temp { font-size: calc(32px * var(--fx-font-scale, 1)); font-weight: 700; }
+.fx-weather-hilo { display: flex; gap: 12px; color: var(--text2); font-size: calc(15px * var(--fx-font-scale, 1)); }
+.fx-weather-src { opacity: 0.75; }
+/* Checklist-style suggestion rows: animated check + big translucent
+   checkmark watermark when the dropdown appears. */
+.fx-check-box {
+  flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px;
+  border: 1.5px solid var(--border2); display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s ease, background 0.25s ease;
+}
+.fx-check { opacity: 0; transform: scale(0.4); font-size: 14px; line-height: 1; color: #fff; }
+.fx-home-sugg-item:hover .fx-check-box, .fx-addr-item:hover .fx-check-box { background: var(--accent); border-color: var(--accent); }
+.fx-home-sugg-item:hover .fx-check, .fx-addr-item:hover .fx-check { opacity: 1; transform: scale(1); animation: fx-check-pop 0.28s ease; }
+@keyframes fx-check-pop { 0% { transform: scale(0.3) rotate(-12deg); } 60% { transform: scale(1.25) rotate(4deg); } 100% { transform: scale(1) rotate(0deg); } }
+.fx-home-sugg, .fx-addr-drop { animation: fx-drop-in 0.22s ease; overflow: hidden auto; }
+@keyframes fx-drop-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.fx-home-sugg::after, .fx-addr-drop::after {
+  content: "✓"; position: absolute; right: 6px; bottom: -18px; font-size: 120px; line-height: 1;
+  color: var(--accent); opacity: 0.10; pointer-events: none; transform-origin: center;
+  animation: fx-big-check 0.5s ease;
+}
+@keyframes fx-big-check { 0% { opacity: 0; transform: scale(0.5) rotate(-14deg); } 55% { opacity: 0.16; transform: scale(1.12) rotate(3deg); } 100% { opacity: 0.10; transform: scale(1) rotate(0deg); } }
+/* Downloads button: pop-in appearance while a download runs. */
+.fx-downloads-btn { animation: fx-dl-pop 0.35s ease; }
+@keyframes fx-dl-pop { 0% { opacity: 0; transform: scale(0.4) translateY(6px); } 60% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+.fx-download-badge { animation: fx-check-pop 0.3s ease; }
+/* Gentle motion across the chrome (disabled by .fx-no-animations). */
+.fx-nav-btn, .fx-gear-btn, .fx-account-btn, .fx-tab, .fx-pill-btn, .fx-settings-nav-btn, .fx-settings-subnav-btn, .fx-home-tile, .fx-window-btn {
+  transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.fx-nav-btn:active, .fx-gear-btn:active, .fx-pill-btn:active, .fx-settings-nav-btn:active, .fx-window-btn:active { transform: scale(0.94); }
+.fx-home-tile:hover { transform: translateY(-3px); }
+.fx-home-tile:active { transform: scale(0.97); }
+.fx-tab:active { transform: scale(0.98); }
+.fx-overlay-card, .fx-panel-card { animation: fx-drop-in 0.22s ease; }
+.fx-home-widget { transition: transform 0.18s ease, border-color 0.18s ease; }
+.fx-home-widget:hover { transform: translateY(-2px); }
+.fx-home-section-title { margin: 24px 0 10px; font-weight: 650; font-size: calc(15px * var(--fx-font-scale, 1)); }
+.fx-home-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.fx-home-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; background: var(--panel); border: 1px solid var(--border2); border-radius: 12px; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.fx-home-tile:hover { border-color: var(--accent); }
+.fx-home-tile-letter { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; flex: 0 0 auto; }
+.fx-home-tile-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--fx-font-scale, 1)); }
+.fx-home-widgets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.fx-home-widget { background: var(--panel); border: 1px solid var(--border2); border-radius: 14px; padding: 16px; min-width: 0; }
+.fx-home-widget-title { font-weight: 650; margin-bottom: 10px; }
+.fx-home-clock { font-size: calc(28px * var(--fx-font-scale, 1)); font-weight: 700; line-height: 1.1; }
+.fx-home-picture { min-height: 124px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.55); background-size: cover; }
+.fx-home-cross { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.35em; line-height: 1.7; }
+/* Per-engine backdrop thumbnails (Appearance -> Home backdrops). */
+.fx-wall-thumb { width: 56px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border2); flex: 0 0 auto; }
+.fx-chrome {
+  min-height: 104px;
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--chrome-bg, linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)));
+  border-bottom: 1px solid var(--border2);
+  /* No backdrop-filter here: blurring the full-width chrome on every
+     repaint was a large part of drag/scroll jank. The small overflow
+     menu keeps its blur. */
+}
+.fx-tabs-bar { display: flex; align-items: center; gap: 6px; overflow: visible; min-width: 0; position: relative; }
+.fx-tabs-inner { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+/* During a drag the strip stops clipping: the dragged tab paints over
+   the nav bar / out of the sidebar instead of being cut at the edge. */
+.fx-tabs-inner.drag-active { overflow: visible; }
+.fx-tabs-controls { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.fx-tab {
+  min-width: 56px;
+  max-width: 220px;
+  flex: 1 1 160px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border: 1px solid transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: calc(12.5px * var(--fx-font-scale, 1));
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  /* Only paint-only properties transition; animating min/max-width or
+     flex-basis forced layout on every hover/add — pure repaint cost. */
+  transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.fx-tabs-inner.narrow .fx-tab { flex-basis: 96px; max-width: 150px; padding: 0 7px; font-size: calc(11.5px * var(--fx-font-scale, 1)); }
+.fx-tabs-inner.icon-mode .fx-tab { flex-basis: 44px; min-width: 44px; max-width: 52px; padding: 0 6px; justify-content: center; }
+.fx-tabs-inner.icon-mode .fx-tab-title,
+.fx-tabs-inner.icon-mode .fx-tab-close { display: none; }
+.fx-tab-favicon {
+  display: inline-flex;
+  flex: 0 0 20px; width: 20px; height: 20px; border-radius: 6px;
+  align-items: center; justify-content: center;
+  background: rgba(124,92,255,0.18); color: var(--text);
+  font-size: calc(11px * var(--fx-font-scale, 1)); font-weight: 700;
+  overflow: hidden;
+}
+.fx-tab-favicon img {
+  width: 20px; height: 20px; object-fit: contain;
+  border-radius: 4px; display: block; pointer-events: none;
+}
+.fx-tabs-inner.narrow .fx-tab-favicon,
+.fx-tabs-inner.icon-mode .fx-tab-favicon { display: inline-flex; }
+.fx-tab.dragging {
+  position: relative; z-index: 80; opacity: 0.94;
+  border-color: rgba(124,92,255,0.7);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,92,255,0.25);
+  transition: none;
+}
+.fx-tab-overflow-btn {
+  flex: 0 0 38px;
+  width: 38px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text); font-size: calc(15px * var(--fx-font-scale, 1)); font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.fx-tab-overflow-btn:hover { background: rgba(124,92,255,0.22); border-color: rgba(124,92,255,0.5); }
+.fx-tab-overflow-menu {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  width: 300px; max-width: min(320px, 92vw);
+  max-height: min(440px, 62vh);
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 6px;
+  box-shadow: var(--shadow); backdrop-filter: blur(14px); overflow: hidden;
+  z-index: 120; display: none; flex-direction: column; gap: 4px;
+}
+.fx-tab-overflow-menu.open { display: flex; }
+.fx-overflow-search {
+  width: 100%; height: 34px; border-radius: 9px; border: 1px solid var(--border2);
+  background: rgba(0,0,0,0.32); color: var(--text); padding: 0 10px; outline: none; font-size: calc(12.5px * var(--fx-font-scale, 1));
+}
+.fx-overflow-search:focus { border-color: var(--accent); }
+.fx-overflow-search-row { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; }
+.fx-overflow-search-row .fx-overflow-search { flex: 1; min-width: 0; width: auto; }
+.fx-overflow-close {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 9px;
+  border: 1px solid var(--border2); background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--muted); font-size: calc(16px * var(--fx-font-scale, 1)); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fx-overflow-close:hover { background: rgba(124,92,92,0.25); color: var(--text); }
+.fx-overflow-list {
+  overflow: hidden;
+  display: flex; flex-direction: column; gap: 2px;
+  flex: 0 1 auto; min-height: 0;
+  max-height: min(300px, 42vh);
+}
+.fx-overflow-list-inner {
+  display: flex; flex-direction: column; gap: 2px;
+  flex: 0 0 auto; will-change: transform;
+}
+.fx-overflow-body {
+  display: flex; gap: 6px; flex: 0 1 auto; min-height: 0; align-items: stretch;
+}
+.fx-overflow-body .fx-overflow-list { flex: 1; min-width: 0; }
+.fx-overflow-scrollcol {
+  flex: 0 0 22px; display: flex; flex-direction: column; gap: 4px; align-items: stretch;
+}
+.fx-overflow-scrollbtn {
+  flex: 0 0 22px; height: 22px; border-radius: 6px;
+  border: 1px solid var(--border2); background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--muted); cursor: pointer; font-size: calc(11px * var(--fx-font-scale, 1)); padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fx-overflow-scrollbtn:hover { background: rgba(124,92,255,0.22); color: var(--text); }
+.fx-overflow-track {
+  position: relative; flex: 1 1 auto; min-height: 40px; border-radius: 7px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border2);
+}
+.fx-overflow-thumb {
+  position: absolute; left: 2px; right: 2px; min-height: 18px;
+  border-radius: 5px; background: var(--accent); cursor: grab;
+}
+.fx-overflow-thumb:active { cursor: grabbing; }
+.fx-overflow-list::-webkit-scrollbar { width: 8px; }
+.fx-overflow-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 8px; }
+.fx-overflow-list::-webkit-scrollbar-track { background: transparent; }
+.fx-overflow-item { flex: 0 0 auto; }
+.fx-overflow-empty { flex: 0 0 auto; }
+.fx-overflow-empty { color: var(--muted); font-size: calc(12.5px * var(--fx-font-scale, 1)); padding: 10px 12px; }
+.fx-overflow-item {
+  display: flex; align-items: center; gap: 4px;
+  padding: 2px; border-radius: 9px;
+  color: var(--text); font-size: calc(12.5px * var(--fx-font-scale, 1));
+  background: transparent; border: none; width: 100%; text-align: left;
+}
+.fx-overflow-item:hover { background: rgba(124,92,255,0.14); }
+.fx-overflow-item.active { background: rgba(124,92,255,0.22); }
+.fx-overflow-item-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+  background: transparent; border: none; color: inherit; font: inherit; cursor: pointer;
+  padding: 7px 8px; border-radius: 7px; text-align: left;
+}
+.fx-overflow-item-main .fx-tab-favicon { display: inline-flex; }
+.fx-overflow-detach {
+  flex: 0 0 30px; width: 30px; height: 30px; border-radius: 8px;
+  background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: calc(14px * var(--fx-font-scale, 1));
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.fx-overflow-detach:hover { background: rgba(124,92,255,0.22); color: var(--text); }
+.fx-overflow-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-overflow-divider { height: 1px; background: var(--border2); margin: 4px 0; flex: 0 0 auto; }
+button.fx-overflow-item { padding: 8px 12px; cursor: pointer; }
+button.fx-overflow-item:hover { background: rgba(124,92,255,0.14); }
+.fx-tab:hover { background: rgba(124,92,255,0.14); border-color: rgba(124,92,255,0.35); color: var(--text); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+.fx-tab.active { background: rgba(124,92,255,0.22); border-color: rgba(124,92,255,0.55); color: var(--text); box-shadow: 0 12px 30px rgba(124,92,255,0.18); }
+.fx-tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-tab-close { flex: 0 0 22px; background: transparent; border: none; color: inherit; width: 22px; height: 22px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: calc(14px * var(--fx-font-scale, 1)); }
+.fx-tab-close:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--text); }
+.fx-new-tab-btn {
+  flex: 0 0 38px;
+  width: 38px; height: 36px; border-radius: 12px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); font-size: calc(22px * var(--fx-font-scale, 1)); cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fx-new-tab-btn:hover { background: rgba(124,92,255,0.22); border-color: rgba(124,92,255,0.5); transform: scale(1.05); }
+.fx-nav-bar { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+.fx-nav-btn {
+  flex: 0 0 auto;
+  width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); font-size: calc(15px * var(--fx-font-scale, 1)); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.fx-nav-btn:hover { border-color: rgba(45,212,191,0.55); background: rgba(45,212,191,0.12); }
+.fx-url-wrap { flex: 1 1 auto; min-width: 0; display: flex; position: relative; }
+.fx-url-form { flex: 1 1 auto; width: 100%; display: flex; min-width: 0; }
+.fx-addr-drop {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 140;
+  background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  max-height: min(420px, 60vh); overflow: auto;
+}
+.fx-addr-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+  background: transparent; border: none; color: var(--text); font: inherit; text-align: left;
+  cursor: pointer; padding: 8px 10px; border-radius: 9px;
+}
+.fx-addr-item:hover { background: rgba(124,92,255,0.16); }
+.fx-addr-item-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-url-input {
+  width: 100%; height: 38px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 0 16px;
+  font-size: calc(13.5px * var(--fx-font-scale, 1));
+  outline: none;
+}
+.fx-url-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124,92,255,0.15); }
+.fx-pill-btn {
+  height: 38px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); cursor: pointer; font-size: calc(12.5px * var(--fx-font-scale, 1));
+}
+.fx-pill-btn:hover { border-color: rgba(124,92,255,0.6); background: rgba(124,92,255,0.16); }
+.fx-gear-btn {
+  flex: 0 0 auto;
+  width: 40px; height: 40px; border-radius: 14px; border: 1px solid var(--border2);
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  color: var(--text); font-size: calc(20px * var(--fx-font-scale, 1)); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fx-gear-btn:hover { border-color: var(--accent); background: rgba(124,92,255,0.2); transform: rotate(10deg); transition: transform 0.15s ease; }
+.fx-viewport { flex: 1; background: transparent; position: relative; overflow: auto; }
+.fx-page { padding: 22px; max-width: 1200px; margin: 0 auto; }
+.fx-loading-page { display: flex; align-items: center; justify-content: center; min-height: 220px; }
+.fx-spinner {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid var(--border2); border-top-color: var(--accent);
+  animation: fx-spin 0.9s linear infinite;
+}
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-plasma-page .fx-h1 { letter-spacing: 0.3px; }
+.fx-h1 { margin: 0 0 10px 0; font-size: calc(28px * var(--fx-font-scale, 1)); font-weight: 650; }
+.fx-muted, .fx-small { color: var(--muted); }
+.fx-small { font-size: calc(12px * var(--fx-font-scale, 1)); }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
+.fx-card {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.fx-plasma-card { border-color: rgba(124,92,255,0.18); }
+.fx-card h3 { margin: 0; font-size: calc(14px * var(--fx-font-scale, 1)); color: var(--text); }
+.fx-card p { margin: 0; font-size: calc(12.5px * var(--fx-font-scale, 1)); color: var(--muted); line-height: 1.45; }
+.fx-card a { color: var(--accent2); text-decoration: none; }
+.fx-card a:hover { text-decoration: underline; }
+.fx-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fx-row > * { min-width: 0; }
+.fx-input {
+  width: 100%; height: 38px; border-radius: 14px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); padding: 0 12px; outline: none;
+}
+.fx-select {
+  flex: 1 1 160px; min-width: 0; height: 38px; border-radius: 14px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); padding: 0 12px; outline: none;
+}
+.fx-select:focus { border-color: var(--accent); }
+/* Dropdown popup fix: the OS draws the option list, so it must be told
+   the scheme ON the <select> itself (setting it only on an ancestor is
+   not enough) and options need SOLID colors — the translucent theme
+   panels composite to a light popup in dark mode, so light text ended
+   up on a light background and was unreadable. */
+:root { color-scheme: dark; }
+.fx-root { color-scheme: dark; }
+.fx-root.fx-light { color-scheme: light; }
+.fx-select, select.fx-select { color-scheme: dark; }
+.fx-root.fx-light .fx-select, .fx-root.fx-light select.fx-select { color-scheme: light; }
+.fx-select option, select option {
+  color-scheme: dark;
+  background-color: #191930; color: #eef0ff;
+}
+.fx-root.fx-light .fx-select option, .fx-root.fx-light select option {
+  color-scheme: light;
+  background-color: #ffffff; color: #172033;
+}
+.fx-select option:checked, select option:checked {
+  background-color: var(--accent); color: #fff;
+}
+.fx-badge { font-size: calc(11px * var(--fx-font-scale, 1)); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border2); color: var(--muted); }
+.fx-list { display: grid; gap: 8px; }
+.fx-list-row {
+  display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--border2); background: rgba(255,255,255,0.03);
+  overflow: hidden;
+}
+.fx-linkbtn {
+  background: none; border: none; color: var(--accent2); text-align: left; padding: 0; cursor: pointer; font-size: calc(13px * var(--fx-font-scale, 1));
+}
+.fx-linkbtn:hover { text-decoration: underline; }
+.fx-settings-section { display: grid; gap: 12px; }
+.fx-section-title { font-size: calc(12px * var(--fx-font-scale, 1)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 0 0; }
+/* Settings sub-tabs: sidebar + one section card at a time */
+.fx-settings-layout { display: grid; grid-template-columns: 204px minmax(0, 1fr); gap: 16px; align-items: start; }
+.fx-settings-nav { display: grid; gap: 6px; position: sticky; top: 0; }
+.fx-settings-nav-btn {
+  text-align: left; height: 38px; padding: 0 14px; border-radius: 12px; overflow: hidden;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  font: inherit; font-size: calc(13px * var(--fx-font-scale, 1)); font-weight: 600; cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.fx-settings-nav-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+/* Third settings level: sub-section links under the active section in
+   the sidebar, plus collapse toggles on every sub-group header. */
+.fx-settings-subnav { display: grid; gap: 2px; padding: 2px 0 6px 14px; }
+.fx-settings-subnav-btn {
+  text-align: left; height: 30px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid transparent; border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: calc(12px * var(--fx-font-scale, 1)); font-weight: 550;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.fx-settings-subnav-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.fx-group-toggle { height: 28px; padding: 0 10px; flex: 0 0 auto; }
+.fx-settings-group-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 0; margin-top: 4px;
+  scroll-margin-top: 14px;
+}
+.fx-settings-group-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-settings-nav-btn.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+.fx-settings-main { min-width: 0; }
+.fx-accent-swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fx-swatch {
+  width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.18);
+  cursor: pointer; padding: 0; transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.fx-swatch:hover { transform: scale(1.08); }
+.fx-swatch.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.fx-accent-custom { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.fx-color-input {
+  width: 52px; height: 38px; padding: 2px; border-radius: 12px; flex: 0 0 auto;
+  border: 1px solid var(--border2); background: color-mix(in srgb, var(--text) 7%, transparent); cursor: pointer;
+}
+.fx-accent-hex { max-width: 150px; }
+.fx-font-scale-control { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.fx-accent-swatches .fx-pill-btn { white-space: nowrap; }
+.fx-font-scale-control input[type="range"] { accent-color: var(--accent); width: 150px; }
+@media (max-width: 760px) {
+  .fx-settings-layout { grid-template-columns: 1fr; }
+  .fx-settings-nav { grid-template-columns: repeat(2, 1fr); position: static; }
+}
+/* Dark/Light segmented control */
+.fx-segmented {
+  display: inline-flex; border: 1px solid var(--border2); border-radius: 12px;
+  overflow: hidden; background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.fx-segmented-btn {
+  border: 0; background: transparent; color: var(--muted); font: inherit;
+  font-size: calc(12.5px * var(--fx-font-scale, 1)); font-weight: 600; padding: 8px 18px; cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.fx-segmented-btn.active { background: var(--accent); color: #fff; }
+/* Live theme preview mock (Settings -> Appearance) */
+.fx-theme-preview {
+  border: 1px solid var(--border2); border-radius: 16px; overflow: hidden;
+  background: var(--panel2); box-shadow: var(--shadow);
+}
+.fx-preview-bar {
+  display: flex; justify-content: space-between; padding: 8px 12px;
+  color: var(--muted); font-size: calc(11px * var(--fx-font-scale, 1)); font-weight: 650; letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border2);
+}
+.fx-preview-tabs { display: flex; gap: 6px; padding: 10px 10px 0; }
+.fx-preview-tab {
+  padding: 7px 14px; border-radius: 10px 10px 0 0; font-size: calc(12px * var(--fx-font-scale, 1)); color: var(--muted);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.fx-preview-tab.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text); font-weight: 650;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.fx-preview-nav {
+  display: flex; gap: 6px; align-items: center; padding: 9px 10px;
+  border-bottom: 1px solid var(--border2);
+}
+.fx-preview-btn {
+  width: 26px; height: 26px; border-radius: 8px; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); font-size: calc(12px * var(--fx-font-scale, 1));
+}
+.fx-preview-url {
+  flex: 1; height: 26px; border-radius: 8px; min-width: 0;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted);
+  display: flex; align-items: center; padding: 0 10px; font-size: calc(12px * var(--fx-font-scale, 1));
+  overflow: hidden; white-space: nowrap;
+}
+.fx-preview-page { padding: 14px; display: grid; gap: 9px; }
+.fx-preview-line {
+  height: 10px; border-radius: 6px; display: block;
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.fx-preview-bar { background: var(--chrome-bg, transparent); }
+/* Vertical tabs (Settings -> Interface -> Tabs position): the tab strip
+   becomes a fixed left sidebar below the window bar. The nav bar and the
+   page viewport shift right by the sidebar width (the native WebView
+   bounds use the same offset in content_bounds()). */
+.fx-root.fx-vertical .fx-tabs-bar {
+  position: fixed; left: 0; top: 34px; bottom: 0;
+  width: var(--sidebar-w, 224px);
+  flex-direction: column; align-items: stretch;
+  padding: 6px 8px 10px;
+  background: var(--chrome-bg, linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)));
+  border-right: 1px solid var(--border2);
+  border-top-right-radius: 14px;
+  /* Visible on purpose: the overflow (...) menu lives inside this bar
+     and opens to the right of the sidebar — overflow:hidden here used
+     to clip that menu to nothing. The scrolling part (.fx-tabs-inner)
+     still clips/scrolls itself, and the bar's own background/border
+     are on the bar, so no corner sticks out. */
+  overflow: visible;
+  z-index: 60;
+}
+.fx-root.fx-compact.fx-vertical .fx-tabs-bar { top: 28px; }
+.fx-root.fx-vertical .fx-tabs-inner {
+  flex-direction: column; align-items: stretch;
+  overflow-y: auto; overflow-x: hidden;
+  flex: 1 1 auto; min-height: 0;
+  padding-right: 2px;
+}
+.fx-root.fx-vertical .fx-tab {
+  flex: 0 0 auto; width: 100%; max-width: none; height: 36px;
+}
+.fx-root.fx-compact.fx-vertical .fx-tab { height: 30px; }
+.fx-root.fx-vertical .fx-tabs-controls {
+  align-items: stretch; padding-top: 8px;
+}
+.fx-root.fx-vertical .fx-new-tab-btn { flex: 1 1 auto; width: auto; }
+.fx-root.fx-vertical .fx-nav-bar { margin-left: var(--sidebar-w, 224px); }
+.fx-root.fx-vertical .fx-viewport { margin-left: var(--sidebar-w, 224px); }
+/* The controls sit at the BOTTOM of the sidebar, so the menu opens
+   upward from there (bottom:0) instead of downward off-screen, and its
+   width is capped so it can never run past the window's right edge. */
+.fx-root.fx-vertical .fx-tab-overflow-menu {
+  right: auto; left: calc(100% + 8px); top: auto; bottom: 0;
+  max-width: calc(100vw - var(--sidebar-w, 224px) - 32px);
+}
+.fx-root.fx-vertical .fx-tabs-inner.drag-active { overflow: visible; }
+/* Number inputs (font scale etc.): hide spinners, we provide -/+ buttons */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+/* Save / Reload browser buttons (Settings header) */
+.fx-reload-btn { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--text); }
+/* Discord presence chip in the nav bar + profile card in Settings */
+.fx-discord-chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px;
+  padding: 0 12px; border-radius: 14px; border: 1px solid var(--border2);
+  background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text);
+  cursor: pointer; font: inherit; font-size: calc(12.5px * var(--fx-font-scale, 1)); font-weight: 600; flex: 0 1 auto;
+  max-width: 180px; overflow: hidden;
+}
+.fx-discord-chip:hover { border-color: var(--accent); }
+.fx-discord-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-discord-dot {
+  flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #23a559;
+  box-shadow: 0 0 0 2px var(--panel2);
+}
+.fx-discord-dot.idle { background: #f0b232; }
+.fx-discord-dot.dnd { background: #f23f43; }
+.fx-discord-dot.invisible { background: #80848e; }
+.fx-discord-card {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--border2); border-radius: 16px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, transparent), var(--panel2));
+}
+.fx-discord-avatar {
+  position: relative; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #5865f2; color: #fff; font-size: calc(18px * var(--fx-font-scale, 1)); font-weight: 700;
+}
+/* Dot sits fully INSIDE the avatar circle — nothing sticks out. */
+.fx-discord-avatar .fx-discord-dot { position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; }
+.fx-discord-meta { display: grid; gap: 2px; min-width: 0; }
+.fx-discord-name { font-weight: 650; font-size: calc(14px * var(--fx-font-scale, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-root.fx-compact .fx-discord-chip { height: 32px; }
+/* floating account button + dropdown menu (Experimental account mode).
+   The menu lives in a positioned wrapper at the nav bar's right edge and
+   (while open) the native WebViews are hidden, same rule as the tabs
+   overflow menu — so nothing is ever covered or clipped. */
+.fx-account-wrap { position: relative; flex: 0 0 auto; display: flex; }
+.fx-account-btn {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-weight: 700; font-size: calc(15px * var(--fx-font-scale, 1));
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.fx-account-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.fx-root.fx-compact .fx-account-btn { width: 34px; height: 34px; }
+.fx-account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  width: 300px; max-width: min(320px, 92vw);
+  max-height: min(440px, 62vh);
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 10px;
+  box-shadow: var(--shadow); overflow: hidden;
+  z-index: 120; display: none; flex-direction: column; gap: 4px;
+}
+.fx-account-menu.open { display: flex; }
+/* Floating overlay menu window (separate transparent native window
+   hovering over the page): the window itself is invisible, only the
+   card shows. 6px padding leaves room for the card's shadow. */
+.fx-overlay-root { background: transparent; }
+.fx-overlay-pad { height: 100%; padding: 6px; box-sizing: border-box; }
+.fx-overlay-card {
+  height: 100%; box-sizing: border-box;
+  background: var(--panel2);
+  border-radius: 14px; box-shadow: var(--shadow);
+  padding: 10px; display: flex; flex-direction: column; gap: 4px;
+  overflow: hidden;
+}
+.fx-overlay-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px; padding-right: 2px;
+}
+/* Downloads panel (profile → Downloads floating popup): themed rows. */
+.fx-download-row {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 9px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px solid var(--border2);
+  min-width: 0;
+}
+.fx-download-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fx-download-name {
+  flex: 1; min-width: 0; font-weight: 650;
+  font-size: calc(13px * var(--fx-font-scale, 1)); color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fx-download-status {
+  flex: 0 0 auto; font-size: calc(10.5px * var(--fx-font-scale, 1)); font-weight: 700;
+  padding: 2px 8px; border-radius: 999px;
+  color: var(--text); background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.fx-download-status.done { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.fx-download-status.failed { background: #e5484d; color: #fff; }
+.fx-download-status.deleted { background: color-mix(in srgb, #e5484d 25%, transparent); color: var(--text); }
+.fx-download-status.downloading { background: color-mix(in srgb, var(--accent2) 35%, transparent); }
+.fx-download-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fx-download-actions { display: flex; gap: 6px; margin-top: 2px; }
+/* In-browser Downloads panel (DOM, inside the main window — no native
+   popup window like the old overlay version). */
+.fx-downloads-panel {
+  position: fixed; right: 12px; width: min(384px, 94vw);
+  max-height: min(560px, 66vh); box-sizing: border-box;
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 14px; box-shadow: var(--shadow);
+  padding: 10px; display: flex; flex-direction: column; gap: 4px;
+  z-index: 130; overflow: hidden;
+}
+.fx-download-progress {
+  height: 6px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.fx-download-progress-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .5s ease;
+}
+.fx-download-progress-indet {
+  width: 38%;
+  animation: fx-download-slide 1.15s ease-in-out infinite;
+}
+@keyframes fx-download-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(285%); }
+}
+.fx-downloads-btn { position: relative; }
+.fx-download-badge {
+  position: absolute; top: 1px; right: 1px;
+  min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: calc(9.5px * var(--fx-font-scale, 1)); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.fx-icon-download { width: .62em; height: .78em; }
+.fx-icon-download::before {
+  content: ""; position: absolute; left: 50%; top: 0;
+  width: max(1.5px, .12em); height: .52em; border-radius: 999px;
+  background: currentColor; transform: translateX(-50%);
+}
+.fx-icon-download::after {
+  content: ""; position: absolute; left: 50%; top: .34em;
+  width: .44em; height: .44em;
+  border-right: max(1.5px, .12em) solid currentColor;
+  border-bottom: max(1.5px, .12em) solid currentColor;
+  transform: translateX(-50%) rotate(45deg);
+}
+.fx-root.fx-vertical .fx-downloads-panel { right: 12px; }
+.fx-account-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 2px 2px 10px; border-bottom: 1px solid var(--border2);
+  margin-bottom: 6px; min-width: 0;
+}
+.fx-account-avatar-big {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  /* Frame follows the active theme accent, like the nav-bar avatar button. */
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  box-sizing: border-box;
+  color: #fff; font-size: calc(18px * var(--fx-font-scale, 1)); font-weight: 700;
+  overflow: hidden;
+}
+.fx-account-avatar-big img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  display: block;
+}
+.fx-account-btn img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  display: block;
+}
+/* Avatar picker in settings: preview circle */
+.fx-avatar-preview {
+  flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: calc(26px * var(--fx-font-scale, 1)); font-weight: 700;
+  overflow: hidden; border: 2px solid var(--border2);
+}
+.fx-avatar-preview img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  display: block;
+}
+.fx-account-head-text { display: grid; gap: 1px; min-width: 0; flex: 1; }
+/* Small official provider sign-in window: themed 56px header (provider +
+   current official host) above the provider's WebView. */
+.fx-provider-root { height: 100%; display: flex; flex-direction: column; background: var(--panel); }
+.fx-provider-head {
+  height: 56px; flex: 0 0 56px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; background: var(--panel2);
+  border-bottom: 1px solid var(--border2);
+}
+.fx-provider-head-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.fx-provider-done {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent; color: #fff; font-weight: 700;
+}
+.fx-account-name { font-weight: 650; font-size: calc(14px * var(--fx-font-scale, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-account-sub { font-size: calc(11.5px * var(--fx-font-scale, 1)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-account-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  text-align: left; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent; color: var(--text);
+  cursor: pointer; font: inherit; font-size: calc(13px * var(--fx-font-scale, 1)); font-weight: 600;
+  overflow: hidden;
+}
+.fx-account-item:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+/* System controls in theme colors: range sliders, checkboxes, scrollbars.
+   No more default Windows blue/grey poking out of the theme. */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 6px; border-radius: 999px; cursor: pointer; outline: none;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text); border: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text); border: 2px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35); cursor: pointer;
+}
+input[type="range"]::-moz-range-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; flex: 0 0 auto; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 65%, transparent) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }

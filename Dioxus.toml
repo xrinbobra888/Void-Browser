@@ -1,0 +1,15 @@
+[application]
+name = "Void Browser"
+default_platform = "desktop"
+
+[web.app]
+title = "Void Browser"
+
+[bundle]
+identifier = "com.void.browser"
+publisher = "Void Browser"
+icon = ["assets/icon.png", "assets/icon.ico", "assets/32x32.png", "assets/64x64.png", "assets/128x128.png", "assets/128x128@2x.png", "assets/Square150x150Logo.png", "assets/Square310x310Logo.png", "assets/StoreLogo.png", "src/icon.ico"]
+
+[desktop]
+title = "Void Browser"
+
