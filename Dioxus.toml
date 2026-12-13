@@ -1,0 +1,32 @@
+[application]
+name = "Void Browser"
+default_platform = "desktop"
+
+[web.app]
+title = "Void Browser"
+
+[bundle]
+identifier = "com.void.browser"
+publisher = "Void Browser"
+icon = ["assets/icon.png", "assets/icon.ico", "assets/32x32.png", "assets/64x64.png", "assets/128x128.png", "assets/128x128@2x.png", "assets/Square150x150Logo.png", "assets/Square310x310Logo.png", "assets/StoreLogo.png"]
+
+[desktop]
+title = "Void Browser"
+
+# NSIS installer shows the app as "Void Browser" (Dioxus would otherwise
+# name shortcuts/Start Menu/Programs entries after the binary: "Browser").
+# Custom template keeps display names literal; see installer/void-browser.nsi.
+# installer_icon (assets/icon.ico) doubles as the shipped shortcut icon:
+# the template installs it as VoidBrowser.ico and points the shortcuts'
+# IconLocation at it, bypassing Windows' stale cached browser.exe icon.
+# Both sections set: bundler versions differ on which config path they read.
+[bundle.windows.nsis]
+template = "installer/void-browser.nsi"
+start_menu_folder = "Void Browser"
+installer_icon = "assets/icon.ico"
+
+[windows.nsis]
+template = "installer/void-browser.nsi"
+start_menu_folder = "Void Browser"
+installer_icon = "assets/icon.ico"
+

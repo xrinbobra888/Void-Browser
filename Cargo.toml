@@ -1,0 +1,25 @@
+[package]
+name = "browser"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "0.7", features = [] }
+url = "2.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+time = { version = "0.3", features = ["formatting", "local-offset"] }
+# Native file picker (Explorer) for choosing a local avatar image.
+rfd = "0.17"
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
+# Release-only speed: LTO across the whole Dioxus/wry stack, no symbol
+# table bloat, abort instead of unwinding on panic.
+[profile.release]
+lto = true
+strip = true
+panic = "abort"
